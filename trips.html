@@ -26,6 +26,28 @@
       border: 1px solid var(--border, #e2dfd7);
     }
     
+    .filter-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted, #6b7280);
+      min-width: 72px;
+    }
+
     .filter-buttons {
       display: flex;
       flex-wrap: wrap;
@@ -83,6 +105,10 @@
       color: var(--text-muted, #6b7280);
       font-size: 1rem;
     }
+
+    .no-results .filter-btn {
+      margin-top: 14px;
+    }
   </style>
 </head>
 <body>
@@ -97,7 +123,7 @@
         <li><a href="index.html#gallery">Εμπειρίες</a></li>
         <li><a href="index.html#reviews">Κριτικές</a></li>
         <li><a href="index.html#how-it-works">Πώς Λειτουργεί</a></li>
-        <li class="nav-links-cta"><a href="index.html#contact" class="btn btn-primary">Σχεδιάστε ένα Ταξίδι</a></li>
+        <li class="nav-links-cta"><a href="index.html#contact" class="btn btn-primary">Σχεδιάστε το Ταξίδι</a></li>
       </ul>
       <div class="nav-right">
         <a href="index.html#contact" class="btn btn-primary nav-btn">Σχεδιάστε το Ταξίδι</a>
@@ -122,13 +148,25 @@
     
     <!-- Filter Controls -->
     <div class="filter-container">
-      <div class="filter-buttons">
-        <button class="filter-btn active" onclick="filterTrips('all', event)">Όλοι οι Προορισμοί</button>
-        <button class="filter-btn" onclick="filterTrips('europe', event)">Ευρώπη</button>
-        <button class="filter-btn" onclick="filterTrips('middle-east', event)">Μέση Ανατολή & Αφρική</button>
-        <button class="filter-btn" onclick="filterTrips('asia', event)">Ασία</button>
-        <button class="filter-btn" onclick="filterTrips('americas', event)">Αμερική</button>
-        <button class="filter-btn" onclick="filterTrips('greece', event)">Ελλάδα</button>
+      <div class="filter-groups">
+        <div class="filter-row">
+          <span class="filter-label">Περιοχή</span>
+          <div class="filter-buttons" id="regionButtons">
+            <button class="filter-btn active" onclick="filterTrips('all', event)">Όλοι οι Προορισμοί</button>
+            <button class="filter-btn" onclick="filterTrips('europe', event)">Ευρώπη</button>
+            <button class="filter-btn" onclick="filterTrips('middle-east', event)">Μέση Ανατολή & Αφρική</button>
+            <button class="filter-btn" onclick="filterTrips('asia', event)">Ασία</button>
+            <button class="filter-btn" onclick="filterTrips('americas', event)">Αμερική</button>
+            <button class="filter-btn" onclick="filterTrips('greece', event)">Ελλάδα</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Μήνας</span>
+          <!-- Τα κουμπιά μηνών δημιουργούνται αυτόματα από τις ημερομηνίες των καρτών -->
+          <div class="filter-buttons" id="monthButtons">
+            <button class="filter-btn active" onclick="filterMonth('all', event)">Όλοι οι Μήνες</button>
+          </div>
+        </div>
       </div>
       <input type="text" id="tripSearch" class="search-input" placeholder="Αναζήτηση προορισμού..." onkeyup="searchTrips()">
     </div>
@@ -163,7 +201,7 @@
           </div>
         </div>
         <div style="padding: 0 20px 20px;">
-          <div class="trip-price" style="margin-bottom: 10px;">Από <span>2.190€</span> / άτομο</div>
+          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.990€</span> / άτομο</div>
           <a href="trips/newyork/nyc" class="btn btn-outline">Δείτε το Πακέτο</a>
         </div>
       </div>
@@ -259,7 +297,7 @@
           </div>
         </div>
         <div style="padding: 0 20px 20px;">
-          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.690€</span> / άτομο</div>
+          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.490€</span> / άτομο</div>
           <a href="trips/dubai/dxb" class="btn btn-outline">Δείτε το Πακέτο</a>
         </div>
       </div>
@@ -282,7 +320,10 @@
 
     </div>
 
-    <div id="noResults" class="no-results">Δεν βρέθηκαν πακέτα για αυτή την αναζήτηση. Δοκιμάστε άλλη λέξη ή ζητήστε custom σχεδιασμό παρακάτω.</div>
+    <div id="noResults" class="no-results">
+      <p>Δεν βρέθηκαν πακέτα για αυτά τα κριτήρια. Δοκιμάστε άλλο μήνα ή περιοχή, ή ζητήστε custom σχεδιασμό παρακάτω.</p>
+      <button class="filter-btn" onclick="resetFilters()">Καθαρισμός φίλτρων</button>
+    </div>
   </section>
 
   <!-- Tailor Made Section -->
@@ -391,6 +432,22 @@
   <!-- Filtering & Search Script -->
   <script>
     let currentCategory = 'all';
+    let currentMonth = 'all';
+
+    const MONTHS = [
+      { n: 1,  name: 'Ιανουάριος',   stem: /ιανουαρ/ },
+      { n: 2,  name: 'Φεβρουάριος',  stem: /φεβρουαρ/ },
+      { n: 3,  name: 'Μάρτιος',      stem: /μαρτ/ },
+      { n: 4,  name: 'Απρίλιος',     stem: /απριλ/ },
+      { n: 5,  name: 'Μάιος',        stem: /μαι/ },
+      { n: 6,  name: 'Ιούνιος',      stem: /ιουν/ },
+      { n: 7,  name: 'Ιούλιος',      stem: /ιουλ/ },
+      { n: 8,  name: 'Αύγουστος',    stem: /αυγουστ/ },
+      { n: 9,  name: 'Σεπτέμβριος',  stem: /σεπτεμβρ/ },
+      { n: 10, name: 'Οκτώβριος',    stem: /οκτωβρ/ },
+      { n: 11, name: 'Νοέμβριος',    stem: /νοεμβρ/ },
+      { n: 12, name: 'Δεκέμβριος',   stem: /δεκεμβρ/ }
+    ];
 
     // Αφαιρεί τόνους/διαλυτικά και ενοποιεί το τελικό ς με το σ, ώστε η αναζήτηση να δουλεύει είτε με τόνους είτε χωρίς
     function normalize(text) {
@@ -401,7 +458,60 @@
         .replace(/ς/g, 'σ');
     }
 
-    // Εφαρμόζει μαζί την κατηγορία και την αναζήτηση
+    // Βρίσκει τους μήνες ενός πακέτου από την ημερομηνία της κάρτας (π.χ. "📅 2 - 9 ΜΑΡΤΙΟΥ 2027").
+    // Αν ένα πακέτο ξεκινά σε έναν μήνα και τελειώνει σε άλλον, εμφανίζεται και στους δύο.
+    // Προαιρετικά, μπορείτε να ορίσετε χειροκίνητα τους μήνες με data-months="2027-03 2027-04" στην κάρτα.
+    function getCardMonths(card) {
+      const manual = card.getAttribute('data-months');
+      if (manual) return manual.split(/\s+/).filter(Boolean);
+
+      const label = card.querySelector('.trip-dates');
+      if (!label) return [];
+      const text = normalize(label.textContent);
+      const yearMatch = text.match(/20\d\d/);
+      const year = yearMatch ? yearMatch[0] : '';
+
+      return MONTHS
+        .map(m => ({ m, pos: text.search(m.stem) }))
+        .filter(x => x.pos !== -1)
+        .sort((a, b) => a.pos - b.pos)
+        .map(x => year + '-' + String(x.m.n).padStart(2, '0'));
+    }
+
+    // Δημιουργεί τα κουμπιά μηνών μόνο για τους μήνες που έχουν πακέτα
+    function buildMonthButtons() {
+      const cards = document.querySelectorAll('.trip-card');
+      const keys = new Set();
+
+      cards.forEach(card => {
+        const months = getCardMonths(card);
+        card.setAttribute('data-month-keys', months.join(' '));
+        months.forEach(k => keys.add(k));
+      });
+
+      const sorted = Array.from(keys).sort();
+      const years = new Set(sorted.map(k => k.split('-')[0]));
+      const container = document.getElementById('monthButtons');
+
+      sorted.forEach(key => {
+        const [year, mm] = key.split('-');
+        const month = MONTHS[parseInt(mm, 10) - 1];
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn';
+        // Το έτος εμφανίζεται μόνο όταν υπάρχουν πακέτα σε περισσότερα από ένα έτη
+        btn.textContent = years.size > 1 ? month.name + ' ' + year : month.name;
+        btn.addEventListener('click', e => filterMonth(key, e));
+        container.appendChild(btn);
+      });
+    }
+
+    function setActive(containerId, evt) {
+      document.querySelectorAll('#' + containerId + ' .filter-btn').forEach(btn => btn.classList.remove('active'));
+      const target = evt && evt.target ? evt.target.closest('.filter-btn') : null;
+      if (target) target.classList.add('active');
+    }
+
+    // Εφαρμόζει μαζί την περιοχή, τον μήνα και την αναζήτηση
     function applyFilters() {
       const query = normalize(document.getElementById('tripSearch').value.trim());
       const cards = document.querySelectorAll('.trip-card');
@@ -409,10 +519,12 @@
 
       cards.forEach(card => {
         const matchesCategory = currentCategory === 'all' || card.getAttribute('data-category') === currentCategory;
+        const monthKeys = (card.getAttribute('data-month-keys') || '').split(' ');
+        const matchesMonth = currentMonth === 'all' || monthKeys.includes(currentMonth);
         const haystack = normalize(card.getAttribute('data-title') + ' ' + card.innerText);
         const matchesQuery = !query || haystack.includes(query);
 
-        if (matchesCategory && matchesQuery) {
+        if (matchesCategory && matchesMonth && matchesQuery) {
           card.style.display = 'flex';
           visibleCount++;
         } else {
@@ -425,14 +537,34 @@
 
     function filterTrips(category, evt) {
       currentCategory = category;
-      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-      if (evt) evt.target.classList.add('active');
+      setActive('regionButtons', evt);
+      applyFilters();
+    }
+
+    function filterMonth(monthKey, evt) {
+      currentMonth = monthKey;
+      setActive('monthButtons', evt);
       applyFilters();
     }
 
     function searchTrips() {
       applyFilters();
     }
+
+    function resetFilters() {
+      currentCategory = 'all';
+      currentMonth = 'all';
+      document.getElementById('tripSearch').value = '';
+      document.querySelectorAll('#regionButtons .filter-btn, #monthButtons .filter-btn').forEach((btn, i) => btn.classList.remove('active'));
+      document.querySelector('#regionButtons .filter-btn').classList.add('active');
+      document.querySelector('#monthButtons .filter-btn').classList.add('active');
+      applyFilters();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildMonthButtons();
+      applyFilters();
+    });
   </script>
 </body>
 </html>
