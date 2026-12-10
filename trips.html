@@ -109,6 +109,18 @@
     .no-results .filter-btn {
       margin-top: 14px;
     }
+
+    .filter-groups { flex-direction: row; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+    .filter-field { display: flex; flex-direction: column; gap: 5px; }
+    .filter-select {
+      width: auto; min-width: 220px; padding: 9px 40px 9px 16px; border-radius: 20px;
+      border: 1px solid var(--border, #e2dfd7);
+      background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%231b2a4a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 15px center;
+      -webkit-appearance: none; appearance: none; font-size: 0.9rem; color: var(--text-dark, #1c2321); cursor: pointer; outline: none;
+    }
+    .filter-select:focus { border-color: var(--accent, #c48b5f); }
+    .pdf-link { display: inline-block; margin-top: 12px; font-size: 0.82rem; color: var(--accent, #c48b5f); text-decoration: underline; }
+    @media (max-width: 600px) { .filter-select, .search-input { width: 100%; min-width: 0; } .filter-field { width: 100%; } }
   </style>
 </head>
 <body>
@@ -149,24 +161,24 @@
     <!-- Filter Controls -->
     <div class="filter-container">
       <div class="filter-groups">
-        <div class="filter-row">
+        <label class="filter-field">
           <span class="filter-label">Περιοχή</span>
-          <div class="filter-buttons" id="regionButtons">
-            <button class="filter-btn active" onclick="filterTrips('all', event)">Όλοι οι Προορισμοί</button>
-            <button class="filter-btn" onclick="filterTrips('europe', event)">Ευρώπη</button>
-            <button class="filter-btn" onclick="filterTrips('middle-east', event)">Μέση Ανατολή & Αφρική</button>
-            <button class="filter-btn" onclick="filterTrips('asia', event)">Ασία</button>
-            <button class="filter-btn" onclick="filterTrips('americas', event)">Αμερική</button>
-            <button class="filter-btn" onclick="filterTrips('greece', event)">Ελλάδα</button>
-          </div>
-        </div>
-        <div class="filter-row">
+          <select id="regionSelect" class="filter-select" onchange="filterTrips(this.value)">
+            <option value="all">Όλοι οι Προορισμοί</option>
+            <option value="europe">Ευρώπη</option>
+            <option value="middle-east">Μέση Ανατολή & Αφρική</option>
+            <option value="asia">Ασία</option>
+            <option value="americas">Αμερική</option>
+            <option value="greece">Ελλάδα</option>
+          </select>
+        </label>
+        <label class="filter-field">
           <span class="filter-label">Μήνας</span>
-          <!-- Τα κουμπιά μηνών δημιουργούνται αυτόματα από τις ημερομηνίες των καρτών -->
-          <div class="filter-buttons" id="monthButtons">
-            <button class="filter-btn active" onclick="filterMonth('all', event)">Όλοι οι Μήνες</button>
-          </div>
-        </div>
+          <!-- Οι μήνες δημιουργούνται αυτόματα από τις ημερομηνίες των καρτών -->
+          <select id="monthSelect" class="filter-select" onchange="filterMonth(this.value)">
+            <option value="all">Όλοι οι Μήνες</option>
+          </select>
+        </label>
       </div>
       <input type="text" id="tripSearch" class="search-input" placeholder="Αναζήτηση προορισμού..." onkeyup="searchTrips()">
     </div>
@@ -174,7 +186,7 @@
     <!-- Grid of Trips (σε χρονολογική σειρά αναχώρησης) -->
     <div class="catalog-grid" id="tripsGrid">
 
-      <!-- Lapland -->
+      <!-- lapland -->
       <div class="card trip-card trip-card-catalog" data-category="europe" data-title="λαπωνια lapland φινλανδια finland ροβανιεμι rovaniemi aurora borealis βορειο σελας husky huskies santa αη βασιλης ranua riisitunturi ταρανδοι">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
@@ -187,10 +199,11 @@
         <div style="padding: 0 20px 20px;">
           <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.990€</span> / άτομο</div>
           <a href="trips/finland/lapland" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/lapland.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
-      <!-- New York -->
+      <!-- newyork -->
       <div class="card trip-card trip-card-catalog" data-category="americas" data-title="νεα υορκη new york ηπα usa manhattan times square broadway empire state central park brooklyn bridge statue of liberty">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
@@ -201,12 +214,13 @@
           </div>
         </div>
         <div style="padding: 0 20px 20px;">
-          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.990€</span> / άτομο</div>
+          <div class="trip-price" style="margin-bottom: 10px;">Από <span>2.190€</span> / άτομο</div>
           <a href="trips/newyork/nyc" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/newyork.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
-      <!-- Thailand -->
+      <!-- thailand -->
       <div class="card trip-card trip-card-catalog" data-category="asia" data-title="ταιλανδη thailand μπανγκοκ bangkok πουκετ phuket phi phi island james bond island phang nga bay grand palace wat pho">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1755564662325-a84a76c742ba?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
@@ -219,10 +233,11 @@
         <div style="padding: 0 20px 20px;">
           <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.590€</span> / άτομο</div>
           <a href="trips/thailand/phuket" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/thailand.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
-      <!-- Rio de Janeiro -->
+      <!-- rio -->
       <div class="card trip-card trip-card-catalog" data-category="americas" data-title="ριο ντε τζανειρο rio de janeiro βραζιλια brazil christ redeemer χριστος λυτρωτης copacabana sugarloaf maracana rocinha capoeira καπογειρα jiu jitsu τζιου τζιτσου λαπα">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
@@ -235,42 +250,45 @@
         <div style="padding: 0 20px 20px;">
           <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.590€</span> / άτομο</div>
           <a href="trips/brazil/rio" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/rio.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
-      <!-- Amalfi Coast -->
-      <div class="card trip-card trip-card-catalog" data-category="europe" data-title="αμαλφι amalfi ιταλια italy positano capri ravello τοσκανη tuscany">
+      <!-- amalfi -->
+      <div class="card trip-card trip-card-catalog" data-category="europe" data-title="αμαλφι amalfi ιταλια italy positano capri κaπρι ravello μονοπατι των θεων path of the gods limoncello">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
           <div style="padding: 20px;">
-            <span class="trip-dates">📅 15 - 25 ΜΑΪΟΥ 2027 • 10 ΗΜΕΡΕΣ</span>
-            <h3 style="font-family: var(--font-heading); color: var(--primary); font-size: 1.3rem; margin: 6px 0;">Ακτή Αμάλφι & Τοσκάνη</h3>
-            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">Positano, Amalfi, Ravello & ημερήσια κρουαζιέρα στο Capri. Γευσιγνωσία τοσκανικών κρασιών & τοπικού limoncello.</p>
+            <span class="trip-dates">📅 15 - 20 ΜΑΪΟΥ 2027 • 6 ΗΜΕΡΕΣ</span>
+            <h3 style="font-family: var(--font-heading); color: var(--primary); font-size: 1.3rem; margin: 6px 0;">Ακτή Αμάλφι: Positano, Ravello & Κάπρι</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">Positano, Amalfi, Ravello, εκδρομή στο Κάπρι & Μονοπάτι των Θεών, με γευσιγνωσία κρασιού και limoncello.</p>
           </div>
         </div>
         <div style="padding: 0 20px 20px;">
-          <div class="trip-price" style="margin-bottom: 10px;">Από <span>2.200€</span> / άτομο</div>
+          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.450€</span> / άτομο</div>
           <a href="trips/amalfi/amalfi" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/amalfi.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
-      <!-- Greece Luxury -->
-      <div class="card trip-card trip-card-catalog" data-category="greece" data-title="ελλαδα greece σαντορινη μυκονος κυκλαδες luxury santorini mykonos">
+      <!-- santorini -->
+      <div class="card trip-card trip-card-catalog" data-category="greece" data-title="ελλαδα greece σαντορινη santorini μηλος milos κυκλαδες οια oia καλντερα sarakiniko kleftiko πλακα">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
           <div style="padding: 20px;">
-            <span class="trip-dates">📅 10 - 18 ΙΟΥΛΙΟΥ 2027 • 8 ΗΜΕΡΕΣ</span>
-            <h3 style="font-family: var(--font-heading); color: var(--primary); font-size: 1.3rem; margin: 6px 0;">Ελληνικά Νησιά Luxury Experience</h3>
-            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">Σαντορίνη & Μύκονος με ιδιωτικές μεταφορές, ηλιοβασίλεμα σε ιδιωτικό καταμαράν & διαμονή σε luxury boutique 5* suites.</p>
+            <span class="trip-dates">📅 10 - 16 ΙΟΥΛΙΟΥ 2027 • 7 ΗΜΕΡΕΣ</span>
+            <h3 style="font-family: var(--font-heading); color: var(--primary); font-size: 1.3rem; margin: 6px 0;">Σαντορίνη & Μήλος: Καλντέρα & Sarakiniko</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">Οία, κρουαζιέρα στην καλντέρα, ferry στη Μήλο, Sarakiniko, Kleftiko & Πλάκα.</p>
           </div>
         </div>
         <div style="padding: 0 20px 20px;">
-          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.850€</span> / άτομο</div>
+          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.590€</span> / άτομο</div>
           <a href="trips/greekislands/santorini" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/santorini-milos.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
-      <!-- Peru -->
+      <!-- peru -->
       <div class="card trip-card trip-card-catalog" data-category="americas" data-title="περου peru machu picchu rainbow mountain vinicunca humantay cusco κουσκο lima λιμα ινκας ιερη κοιλαδα">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
@@ -283,11 +301,12 @@
         <div style="padding: 0 20px 20px;">
           <div class="trip-price" style="margin-bottom: 10px;">Από <span>2.090€</span> / άτομο</div>
           <a href="trips/peru/cusco" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/peru.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
-      <!-- Dubai -->
-      <div class="card trip-card trip-card-catalog" data-category="middle-east" data-title="ντουμπαϊ dubai σαφαρι safari burj khalifa 4x4 quad μελλον museum of the future">
+      <!-- dubai -->
+      <div class="card trip-card trip-card-catalog" data-category="middle-east" data-title="ντουμπαι dubai σαφαρι safari burj khalifa 4x4 quad μελλον museum of the future">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
           <div style="padding: 20px;">
@@ -297,12 +316,13 @@
           </div>
         </div>
         <div style="padding: 0 20px 20px;">
-          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.490€</span> / άτομο</div>
+          <div class="trip-price" style="margin-bottom: 10px;">Από <span>1.690€</span> / άτομο</div>
           <a href="trips/dubai/dxb" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/dubai.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
-      <!-- Egypt -->
+      <!-- cairo -->
       <div class="card trip-card trip-card-catalog" data-category="middle-east" data-title="αιγυπτος egypt καϊρο cairo πυραμιδες pyramids γκιζα giza grand egyptian museum σακκαρα saqqara νειλος felucca αλεξανδρεια alexandria">
         <div>
           <div style="background-image: url('https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=800&q=80'); height: 200px; background-size: cover; background-position: center;"></div>
@@ -315,6 +335,7 @@
         <div style="padding: 0 20px 20px;">
           <div class="trip-price" style="margin-bottom: 10px;">Από <span>990€</span> / άτομο</div>
           <a href="trips/egypt/cairo" class="btn btn-outline">Δείτε το Πακέτο</a>
+          <br><a href="pdf/cairo.pdf" class="pdf-link" download>📄 Αναλυτικός οδηγός ταξιδιού (PDF)</a>
         </div>
       </div>
 
@@ -435,42 +456,29 @@
     let currentMonth = 'all';
 
     const MONTHS = [
-      { n: 1,  name: 'Ιανουάριος',   stem: /ιανουαρ/ },
-      { n: 2,  name: 'Φεβρουάριος',  stem: /φεβρουαρ/ },
-      { n: 3,  name: 'Μάρτιος',      stem: /μαρτ/ },
-      { n: 4,  name: 'Απρίλιος',     stem: /απριλ/ },
-      { n: 5,  name: 'Μάιος',        stem: /μαι/ },
-      { n: 6,  name: 'Ιούνιος',      stem: /ιουν/ },
-      { n: 7,  name: 'Ιούλιος',      stem: /ιουλ/ },
-      { n: 8,  name: 'Αύγουστος',    stem: /αυγουστ/ },
-      { n: 9,  name: 'Σεπτέμβριος',  stem: /σεπτεμβρ/ },
-      { n: 10, name: 'Οκτώβριος',    stem: /οκτωβρ/ },
-      { n: 11, name: 'Νοέμβριος',    stem: /νοεμβρ/ },
-      { n: 12, name: 'Δεκέμβριος',   stem: /δεκεμβρ/ }
+      { n: 1,  name: 'Ιανουάριος',   stem: /ιανουαρ/ }, { n: 2,  name: 'Φεβρουάριος',  stem: /φεβρουαρ/ },
+      { n: 3,  name: 'Μάρτιος',      stem: /μαρτ/ },    { n: 4,  name: 'Απρίλιος',     stem: /απριλ/ },
+      { n: 5,  name: 'Μάιος',        stem: /μαι/ },     { n: 6,  name: 'Ιούνιος',      stem: /ιουν/ },
+      { n: 7,  name: 'Ιούλιος',      stem: /ιουλ/ },    { n: 8,  name: 'Αύγουστος',    stem: /αυγουστ/ },
+      { n: 9,  name: 'Σεπτέμβριος',  stem: /σεπτεμβρ/ },{ n: 10, name: 'Οκτώβριος',    stem: /οκτωβρ/ },
+      { n: 11, name: 'Νοέμβριος',    stem: /νοεμβρ/ },  { n: 12, name: 'Δεκέμβριος',   stem: /δεκεμβρ/ }
     ];
 
-    // Αφαιρεί τόνους/διαλυτικά και ενοποιεί το τελικό ς με το σ, ώστε η αναζήτηση να δουλεύει είτε με τόνους είτε χωρίς
+    // Αφαιρεί τόνους/διαλυτικά και ενοποιεί το τελικό ς με το σ, ώστε η αναζήτηση να δουλεύει με ή χωρίς τόνους
     function normalize(text) {
-      return (text || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/ς/g, 'σ');
+      return (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
     }
 
     // Βρίσκει τους μήνες ενός πακέτου από την ημερομηνία της κάρτας (π.χ. "📅 2 - 9 ΜΑΡΤΙΟΥ 2027").
-    // Αν ένα πακέτο ξεκινά σε έναν μήνα και τελειώνει σε άλλον, εμφανίζεται και στους δύο.
-    // Προαιρετικά, μπορείτε να ορίσετε χειροκίνητα τους μήνες με data-months="2027-03 2027-04" στην κάρτα.
+    // Προαιρετικά, ορίστε τους χειροκίνητα με data-months="2027-03 2027-04" στην κάρτα.
     function getCardMonths(card) {
       const manual = card.getAttribute('data-months');
       if (manual) return manual.split(/\s+/).filter(Boolean);
-
       const label = card.querySelector('.trip-dates');
       if (!label) return [];
       const text = normalize(label.textContent);
       const yearMatch = text.match(/20\d\d/);
       const year = yearMatch ? yearMatch[0] : '';
-
       return MONTHS
         .map(m => ({ m, pos: text.search(m.stem) }))
         .filter(x => x.pos !== -1)
@@ -478,91 +486,60 @@
         .map(x => year + '-' + String(x.m.n).padStart(2, '0'));
     }
 
-    // Δημιουργεί τα κουμπιά μηνών μόνο για τους μήνες που έχουν πακέτα
-    function buildMonthButtons() {
-      const cards = document.querySelectorAll('.trip-card');
+    // Γεμίζει το drop-down μηνών μόνο με μήνες που έχουν πακέτα
+    function buildMonthOptions() {
       const keys = new Set();
-
-      cards.forEach(card => {
+      document.querySelectorAll('.trip-card').forEach(card => {
         const months = getCardMonths(card);
         card.setAttribute('data-month-keys', months.join(' '));
         months.forEach(k => keys.add(k));
       });
-
       const sorted = Array.from(keys).sort();
       const years = new Set(sorted.map(k => k.split('-')[0]));
-      const container = document.getElementById('monthButtons');
-
+      const select = document.getElementById('monthSelect');
       sorted.forEach(key => {
         const [year, mm] = key.split('-');
         const month = MONTHS[parseInt(mm, 10) - 1];
-        const btn = document.createElement('button');
-        btn.className = 'filter-btn';
+        const opt = document.createElement('option');
+        opt.value = key;
         // Το έτος εμφανίζεται μόνο όταν υπάρχουν πακέτα σε περισσότερα από ένα έτη
-        btn.textContent = years.size > 1 ? month.name + ' ' + year : month.name;
-        btn.addEventListener('click', e => filterMonth(key, e));
-        container.appendChild(btn);
+        opt.textContent = years.size > 1 ? month.name + ' ' + year : month.name;
+        select.appendChild(opt);
       });
-    }
-
-    function setActive(containerId, evt) {
-      document.querySelectorAll('#' + containerId + ' .filter-btn').forEach(btn => btn.classList.remove('active'));
-      const target = evt && evt.target ? evt.target.closest('.filter-btn') : null;
-      if (target) target.classList.add('active');
     }
 
     // Εφαρμόζει μαζί την περιοχή, τον μήνα και την αναζήτηση
     function applyFilters() {
       const query = normalize(document.getElementById('tripSearch').value.trim());
-      const cards = document.querySelectorAll('.trip-card');
       let visibleCount = 0;
-
-      cards.forEach(card => {
+      document.querySelectorAll('.trip-card').forEach(card => {
         const matchesCategory = currentCategory === 'all' || card.getAttribute('data-category') === currentCategory;
         const monthKeys = (card.getAttribute('data-month-keys') || '').split(' ');
         const matchesMonth = currentMonth === 'all' || monthKeys.includes(currentMonth);
         const haystack = normalize(card.getAttribute('data-title') + ' ' + card.innerText);
         const matchesQuery = !query || haystack.includes(query);
-
-        if (matchesCategory && matchesMonth && matchesQuery) {
-          card.style.display = 'flex';
-          visibleCount++;
-        } else {
-          card.style.display = 'none';
-        }
+        const show = matchesCategory && matchesMonth && matchesQuery;
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
       });
-
       document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
     }
 
-    function filterTrips(category, evt) {
-      currentCategory = category;
-      setActive('regionButtons', evt);
-      applyFilters();
-    }
-
-    function filterMonth(monthKey, evt) {
-      currentMonth = monthKey;
-      setActive('monthButtons', evt);
-      applyFilters();
-    }
-
-    function searchTrips() {
-      applyFilters();
-    }
+    function filterTrips(category) { currentCategory = category; applyFilters(); }
+    function filterMonth(monthKey) { currentMonth = monthKey; applyFilters(); }
+    function searchTrips() { applyFilters(); }
 
     function resetFilters() {
       currentCategory = 'all';
       currentMonth = 'all';
+      document.getElementById('regionSelect').value = 'all';
+      document.getElementById('monthSelect').value = 'all';
       document.getElementById('tripSearch').value = '';
-      document.querySelectorAll('#regionButtons .filter-btn, #monthButtons .filter-btn').forEach((btn, i) => btn.classList.remove('active'));
-      document.querySelector('#regionButtons .filter-btn').classList.add('active');
-      document.querySelector('#monthButtons .filter-btn').classList.add('active');
       applyFilters();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      buildMonthButtons();
+      buildMonthOptions();
       applyFilters();
     });
   </script>
