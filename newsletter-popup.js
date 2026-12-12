@@ -61,10 +61,15 @@
   function injectStyles() {
     if (document.getElementById("ofp-styles")) return;
     var css = [
-      ".ofp-overlay{position:fixed;inset:0;background:rgba(15,24,43,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10000;opacity:0;transition:opacity .25s ease}",
-      ".ofp-overlay.ofp-in{opacity:1}",
-      ".ofp-modal{position:relative;background:#fff;border-radius:12px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:34px 30px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:translateY(14px);transition:transform .25s ease;font-family:'Inter',sans-serif;color:#1c2321}",
-      ".ofp-overlay.ofp-in .ofp-modal{transform:none}",
+      ".ofp-overlay{position:fixed;inset:0;background:rgba(15,24,43,.0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10000;opacity:0;transition:opacity .6s cubic-bezier(.22,.61,.36,1),background-color .6s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease}",
+      ".ofp-overlay.ofp-in{opacity:1;background:rgba(15,24,43,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}",
+      ".ofp-modal{position:relative;background:#fff;border-radius:12px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:34px 30px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:'Inter',sans-serif;color:#1c2321;outline:none;opacity:0;transform:translateY(32px) scale(.96);transition:opacity .5s ease .1s,transform .75s cubic-bezier(.16,1,.3,1) .1s;will-change:transform,opacity}",
+      ".ofp-overlay.ofp-in .ofp-modal{opacity:1;transform:none}",
+      ".ofp-badge,.ofp-title,.ofp-text,.ofp-form{opacity:0;transform:translateY(10px);transition:opacity .55s ease,transform .7s cubic-bezier(.16,1,.3,1)}",
+      ".ofp-overlay.ofp-in .ofp-badge,.ofp-overlay.ofp-in .ofp-title,.ofp-overlay.ofp-in .ofp-text,.ofp-overlay.ofp-in .ofp-form{opacity:1;transform:none}",
+      ".ofp-overlay.ofp-in .ofp-badge{transition-delay:.3s}.ofp-overlay.ofp-in .ofp-title{transition-delay:.38s}.ofp-overlay.ofp-in .ofp-text{transition-delay:.46s}.ofp-overlay.ofp-in .ofp-form{transition-delay:.54s}",
+      ".ofp-overlay.ofp-out{opacity:0;background:rgba(15,24,43,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition-duration:.35s}",
+      ".ofp-overlay.ofp-out .ofp-modal{opacity:0;transform:translateY(14px) scale(.985);transition:opacity .28s ease,transform .35s ease;transition-delay:0s}",
       ".ofp-close{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;background:transparent;font-size:26px;line-height:1;color:#6b7280;cursor:pointer;border-radius:50%}",
       ".ofp-close:hover,.ofp-close:focus-visible{background:#f3f4f6;color:#1b2a4a;outline:none}",
       ".ofp-badge{display:inline-block;background:var(--accent,#c48b5f);color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.06em;padding:4px 10px;border-radius:12px;margin-bottom:12px}",
@@ -82,7 +87,7 @@
       ".ofp-submit[disabled]{opacity:.6;cursor:default}",
       ".ofp-later{display:block;margin:12px auto 0;border:0;background:none;color:#6b7280;font-size:.85rem;text-decoration:underline;cursor:pointer}",
       ".ofp-msg{margin-top:12px;font-size:.88rem;font-weight:500;min-height:1.2em}",
-      "@media (prefers-reduced-motion:reduce){.ofp-overlay,.ofp-modal{transition:none}}"
+      "@media (prefers-reduced-motion:reduce){.ofp-overlay,.ofp-modal,.ofp-badge,.ofp-title,.ofp-text,.ofp-form{transition:none!important;transform:none!important}}"
     ].join("\n");
     var st = document.createElement("style");
     st.id = "ofp-styles";
@@ -142,16 +147,37 @@
     markShownThisSession();
     lastFocus = document.activeElement;
     build();
-    requestAnimationFrame(function () { overlay.classList.add("ofp-in"); });
-    setTimeout(function () { var em = document.getElementById("ofp-email"); if (em) em.focus(); }, 60);
+    lockScroll();
+    void overlay.offsetWidth;   // αναγκάζει αρχικό σχεδιασμό ώστε το animation να παίζει πάντα
+    requestAnimationFrame(function () { if (overlay) overlay.classList.add("ofp-in"); });
+    // Εστίαση στο παράθυρο (όχι στο email), ώστε να μην ανοίγει απότομα το πληκτρολόγιο στο κινητό
+    modal.setAttribute("tabindex", "-1");
+    try { modal.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  var prevBodyOverflow = "", prevBodyPad = "";
+  function lockScroll() {
+    var gap = window.innerWidth - document.documentElement.clientWidth;
+    prevBodyOverflow = document.body.style.overflow; prevBodyPad = document.body.style.paddingRight;
+    document.body.style.overflow = "hidden";
+    if (gap > 0) document.body.style.paddingRight = gap + "px";   // χωρίς «πήδημα» της σελίδας όταν εξαφανίζεται η μπάρα κύλισης
+  }
+  function unlockScroll() {
+    document.body.style.overflow = prevBodyOverflow; document.body.style.paddingRight = prevBodyPad;
   }
 
   function close() {
     if (!overlay) return;
-    document.removeEventListener("keydown", onKey, true);
-    overlay.parentNode && overlay.parentNode.removeChild(overlay);
+    var o = overlay;
     overlay = null; modal = null;
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    document.removeEventListener("keydown", onKey, true);
+    o.classList.remove("ofp-in");
+    o.classList.add("ofp-out");
+    unlockScroll();
+    setTimeout(function () {
+      if (o.parentNode) o.parentNode.removeChild(o);
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    }, 380);
   }
 
   function dismiss() {
@@ -223,14 +249,18 @@
   }
 
   function stopTriggers() {
-    timers.forEach(clearTimeout); timers = [];
+    timers.forEach(clearTimeout); timers = []; clearTimeout(scrollTimer);
     window.removeEventListener("scroll", onScroll);
     document.removeEventListener("mouseout", onExit);
   }
+  var scrollTimer;
   function onScroll() {
     var doc = document.documentElement;
     var scrolled = (window.pageYOffset || doc.scrollTop) / Math.max(1, (doc.scrollHeight - window.innerHeight));
-    if (scrolled >= CONFIG.scrollTrigger) tryOpen();
+    if (scrolled >= CONFIG.scrollTrigger) {            // εμφάνιση όταν σταματήσει η κύλιση, όχι ενώ κυλά
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(tryOpen, 700);
+    }
   }
   function onExit(e) {
     if (!e.relatedTarget && e.clientY <= 0) tryOpen();
